@@ -18,15 +18,14 @@ description: "CSN Interop types to SAP HANA types."
 |`cds.Integer64`| BIGINT | |
 |`cds.Decimal` (precision = p, scale = s) | DECIMAL(p,s) | |
 |`cds.Decimal` (precision = p, scale = floating) | DECIMAL | |
-|Amounts with Currencies `cds.Decimal` (precision = 34, scale = 4) | DECIMAL(34,4) | |
 |`cds.Decimal` (no arguments) | DECIMAL | |
 |`cds.Double` | DOUBLE | |
 |`cds.Date` | DATE | |
-|`cds.Time` must be expressed as `cds.String(6)` or `cds.String(12)` depending on the source representation for now + the annotation `@Semantics.time: true` | TIME | Data is in format `HHmmss` or `HH:mm:ss.SSS` - consumer must use the function to_time() to convert to `cds.Time`|
+|`cds.Time` | TIME | |
 |`cds.DateTime` sec precision | TIMESTAMP | |
 |`cds.Timestamp` µs precision | TIMESTAMP | HANA with ns precision (precision loss) |
-|`cds.UUID` + the annotation `@Semantics.uuid: true` | NVARCHAR(36) | |
+|`cds.UUID` | NVARCHAR(36) | |
 |- | ST_GEOMETRY | |
 |- | ST_POINT | |
-|`cds.vector` | REAL_VECTOR | |
+|- | REAL_VECTOR | |
 |- | HALF_VECTOR | HANA half-precision vector type |
