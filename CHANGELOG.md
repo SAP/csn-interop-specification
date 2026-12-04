@@ -10,6 +10,13 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added support for parameterized entities and hierarchy queries (spec v1.3.0):
+  - `params` on entity definitions, with the new `ParameterDefinitions` / `ParameterEntry` types for scalar view parameters.
+  - `query` on entity definitions, with a CQN query structure (`CqnQuery`, `CqnQuerySelect`, `CqnQueryFrom`) used to define parent-child hierarchies (`CqnHierarchy`).
+  - New CXN expression types (`CxnExpression`, `CxnReference`, `CxnLiteralValue`, `CxnBindingParameter`, `CxnOperator`, `CxnExpressionSequence`) for `where` conditions and ordering.
+
 ## [1.2.9]
 
 ### Fixed
