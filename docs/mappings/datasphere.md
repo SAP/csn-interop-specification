@@ -8,7 +8,6 @@ description: "CSN Interop CDS types mapped to SAP Datasphere CDS types during BD
 
 - Datasphere Data Types coming from here: [Link](https://help.sap.com/docs/SAP_DATASPHERE/c8a54ee704e94e15926551293243fd1d/2f39104e5bd847919b8daee1580c4f68.html)
 
-<!-- prettier-ignore -->
 |CDS | Datasphere | Comment |
 |--- |----------- |-------- |
 |`cds.Boolean`| `cds.Boolean`| |
