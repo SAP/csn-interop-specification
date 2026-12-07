@@ -168,7 +168,11 @@ definitions:
     patternProperties: *patternPropertiesPrivateOnly
 
     examples:
-      - { "creator": "CDS Compiler v4.5.0", "flavor": "inferred", "document": { "version": "1.2.1" } }
+      - {
+          "creator": "CDS Compiler v4.5.0",
+          "flavor": "inferred",
+          "document": { "version": "1.2.1" },
+        }
     additionalProperties: false
 
   MetaDocument:
@@ -304,7 +308,11 @@ definitions:
     examples:
       - "SomeEntity":
           "kind": "entity"
-          "elements": { "SomeElement": { "@SomeProperty.upperCase": true, "type": "cds.String" } }
+          "elements":
+            {
+              "SomeElement":
+                { "@SomeProperty.upperCase": true, "type": "cds.String" },
+            }
 
   DefinitionEntry:
     type: object
@@ -390,6 +398,20 @@ definitions:
           The dictionary key is the element `name`, the value the element itself.
 
           MUST have at least one element.
+
+      params:
+        $ref: "#/definitions/ParameterDefinitions"
+        description: |-
+          Optional dictionary of the parameters of a parameterized entity / view.
+          The dictionary key is the parameter `name`, the value the parameter itself.
+
+      query:
+        type: object
+        $ref: "#/definitions/CqnQuery"
+        description: Query in CQN format.
+          Contains information on how to interprete and consume other entities.
+          Currently (exclusively) used to define hierarchies.
+          (An entity with a query section is also referred to as a "view".)
 
       doc: &doc
         type: string
@@ -540,6 +562,60 @@ definitions:
             - type
         then:
           $ref: "#/definitions/CustomType"
+    required:
+      - type
+
+  ParameterDefinitions:
+    title: Parameter Definitions
+    type: object
+    x-introduced-in-version: "1.3.0"
+    description: |-
+      Dictionary of parameters where the key is the parameter name and the value its type definition.
+
+      Parameter names follow the same rules as [element names](#element-definitions).
+
+      Parameters are referenced inside the `query` via a [CXN Binding Parameter](#cxn-binding-parameter).
+    minProperties: 1
+    patternProperties:
+      '^(?![@]|__|\.|::).+$':
+        $ref: "#/definitions/ParameterEntry"
+    additionalProperties: false
+
+  ParameterEntry:
+    title: Parameter Entry
+    type: object
+    x-introduced-in-version: "1.3.0"
+    description: |-
+      Definition of a single parameter, as put into [Parameter Definitions](#parameter-definitions).
+
+      A parameter is defined exactly like an [Element](#elemententry) and reuses the same
+      [CDS Type](#cds-type) definitions (incl. `doc`, `default`, annotations), but MUST be of a
+      simple (scalar) standard CDS type: associations (`cds.Association`) and compositions
+      (`cds.Composition`) are NOT allowed.
+
+    allOf:
+      - $ref: "#/definitions/CdsType"
+    properties:
+      type:
+        type: string
+        description: The scalar CDS type (`cds.*`) of the parameter.
+        enum:
+          - "cds.Boolean"
+          - "cds.String"
+          - "cds.LargeString"
+          - "cds.Integer"
+          - "cds.Int16"
+          - "cds.Integer64"
+          - "cds.UInt8"
+          - "cds.Decimal"
+          - "cds.Double"
+          - "cds.Date"
+          - "cds.Time"
+          - "cds.DateTime"
+          - "cds.Timestamp"
+          - "cds.UUID"
+          - "cds.Binary"
+          - "cds.LargeBinary"
     required:
       - type
 
@@ -817,7 +893,12 @@ definitions:
       - StringType
     x-header-level: 4
     examples:
-      - { "type": "cds.String", "key": true, "length": 3, "default": { "val": "foo" } }
+      - {
+          "type": "cds.String",
+          "key": true,
+          "length": 3,
+          "default": { "val": "foo" },
+        }
 
   LargeStringType:
     title: LargeString Type
@@ -850,7 +931,12 @@ definitions:
       - LargeStringType
     x-header-level: 4
     examples:
-      - { "type": "cds.LargeString", "length": 3, "default": { "val": "large foo" }, "notNull": true }
+      - {
+          "type": "cds.LargeString",
+          "length": 3,
+          "default": { "val": "large foo" },
+          "notNull": true,
+        }
 
   IntegerType:
     title: Integer Type
@@ -1013,7 +1099,12 @@ definitions:
       - DecimalType
     x-header-level: 4
     examples:
-      - { "type": "cds.Decimal", "precision": 16, "scale": 3, "default": { "val": 12.3 } }
+      - {
+          "type": "cds.Decimal",
+          "precision": 16,
+          "scale": 3,
+          "default": { "val": 12.3 },
+        }
 
   DoubleType:
     title: Double Type
@@ -1305,9 +1396,21 @@ definitions:
             - $ref: "#/definitions/OnValue"
         minItems: 3
         examples:
-          - [{ "ref": ["to_Connection", "AirlineID"] }, "=", { "ref": ["AirlineID"] }]
-          - [{ "ref": ["to_Connection", "FlightDate"] }, "<=", { "ref": ["FlightDate"] }]
-          - [{ "ref": ["to_Connection", "FlightDate"] }, ">=", { "ref": ["FlightDate"] }]
+          - [
+              { "ref": ["to_Connection", "AirlineID"] },
+              "=",
+              { "ref": ["AirlineID"] },
+            ]
+          - [
+              { "ref": ["to_Connection", "FlightDate"] },
+              "<=",
+              { "ref": ["FlightDate"] },
+            ]
+          - [
+              { "ref": ["to_Connection", "FlightDate"] },
+              ">=",
+              { "ref": ["FlightDate"] },
+            ]
           - [
               { "ref": ["to_Connection", "AirlineID"] },
               "=",
@@ -1343,7 +1446,12 @@ definitions:
           "type": "cds.Association",
           "target": "Airport",
           "cardinality": { "max": "*" },
-          "on": [{ "ref": ["to_DepartureAirport", "AirportID"] }, "=", { "ref": ["DepartureAirport_AirportID"] }],
+          "on":
+            [
+              { "ref": ["to_DepartureAirport", "AirportID"] },
+              "=",
+              { "ref": ["DepartureAirport_AirportID"] },
+            ],
         }
 
   CompositionType:
@@ -1397,7 +1505,12 @@ definitions:
           "type": "cds.Composition",
           "target": "Airport",
           "cardinality": { "max": "*" },
-          "on": [{ "ref": ["to_DepartureAirport", "AirportID"] }, "=", { "ref": ["DepartureAirport_AirportID"] }],
+          "on":
+            [
+              { "ref": ["to_DepartureAirport", "AirportID"] },
+              "=",
+              { "ref": ["DepartureAirport_AirportID"] },
+            ],
         }
 
   CustomType:
@@ -1695,7 +1808,10 @@ definitions:
       "^.+$":
         $ref: "#/definitions/EnumDictionaryEntry"
     examples:
-      - { "submitted": { val: 1 }, "fulfilled": { val: 2, "@EndUserText.label": "Fulfilled" } }
+      - {
+          "submitted": { val: 1 },
+          "fulfilled": { val: 2, "@EndUserText.label": "Fulfilled" },
+        }
       - { "male": {}, "female": {}, "non_binary": { val: "non-binary" } }
 
   ElementReference:
@@ -2027,7 +2143,12 @@ definitions:
       - StringType
     x-header-level: 4
     examples:
-      - { "kind": "type", "type": "cds.String", "length": 3, "default": { "val": "foo" } }
+      - {
+          "kind": "type",
+          "type": "cds.String",
+          "length": 3,
+          "default": { "val": "foo" },
+        }
 
   LargeStringTypeDefinition:
     title: LargeString Type Definition
@@ -2139,7 +2260,13 @@ definitions:
       - DecimalType
     x-header-level: 4
     examples:
-      - { "kind": "type", "type": "cds.Decimal", "precision": 16, "scale": 3, "default": { "val": 12.3 } }
+      - {
+          "kind": "type",
+          "type": "cds.Decimal",
+          "precision": 16,
+          "scale": 3,
+          "default": { "val": 12.3 },
+        }
 
   DoubleTypeDefinition:
     title: Double Type Definition
@@ -2314,7 +2441,12 @@ definitions:
           "type": "cds.Association",
           "target": "Airport",
           "cardinality": { "max": "*" },
-          "on": [{ "ref": ["to_DepartureAirport", "AirportID"] }, "=", { "ref": ["DepartureAirport_AirportID"] }],
+          "on":
+            [
+              { "ref": ["to_DepartureAirport", "AirportID"] },
+              "=",
+              { "ref": ["DepartureAirport_AirportID"] },
+            ],
         }
 
   CompositionTypeDefinition:
@@ -2343,7 +2475,12 @@ definitions:
           "type": "cds.Composition",
           "target": "Airport",
           "cardinality": { "max": "*" },
-          "on": [{ "ref": ["to_DepartureAirport", "AirportID"] }, "=", { "ref": ["DepartureAirport_AirportID"] }],
+          "on":
+            [
+              { "ref": ["to_DepartureAirport", "AirportID"] },
+              "=",
+              { "ref": ["DepartureAirport_AirportID"] },
+            ],
         }
 
   ServiceDefinition:
@@ -2450,3 +2587,258 @@ definitions:
     examples:
       - "I_COSTCENTER@ENDUSERTEXT.LABEL": "Kostenstelle"
         "I_COSTCENTER.CONTROLLINGAREA@ENDUSERTEXT.LABEL": "Kostenrechnungskreis"
+
+  # Hierarchy Query (as a specialization of CQN query)
+  CqnQuery:
+    title: "CQN Query"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    description: |-
+      A query in CQN (Query Notation) format, used as the value of an entity's `query` property.
+
+      The `Cqn…` and `Cxn…` types in this specification mirror CAP's CQN (Query Notation) and
+      CXN (Expression Notation). CSN Interop defines and validates these types itself — the CAP
+      [CQN](https://cap.cloud.sap/docs/cds/cqn) and [CXN](https://cap.cloud.sap/docs/cds/cxn)
+      documentation is non-normative background, not a dependency. Only the subset of CQN / CXN
+      required by CSN Interop is included; currently this is limited to the definition of
+      hierarchy queries.
+    properties:
+      SELECT:
+        $ref: "#/definitions/CqnQuerySelect"
+        description: The SELECT part of the CQN query as a JSON object.
+    required:
+      - SELECT
+    additionalProperties: false
+
+  CqnQuerySelect:
+    title: "CQN Query Select"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      from:
+        $ref: "#/definitions/CqnQueryFrom"
+        description: The FROM part of the CQN query as a JSON object.
+      columns:
+        type: array
+        items:
+          $ref: "#/definitions/CxnReference"
+        minItems: 1
+        description: The list of columns in the SELECT part of the CQN query as a JSON array.
+    required:
+      - from
+    additionalProperties: false
+
+  CqnQueryFrom:
+    title: "CQN Query From"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      hierarchy:
+        $ref: "#/definitions/CqnHierarchy"
+        description: Hierarchy definition in the FROM part of the CQN query as a JSON object.
+    required:
+      - hierarchy
+    additionalProperties: false
+
+  CqnHierarchy:
+    title: "CQN Hierarchy"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    description: |-
+      Definition of a parent-child hierarchy in the `from` part of a CQN query.
+
+      Only parent-child hierarchies are supported, modeled via the `parent` child-to-parent association.
+      Leveled hierarchies are not supported.
+
+      The root nodes of the hierarchy are determined implicitly: a node is a root when its `parent`
+      association resolves to `null`. There is no explicit `start` condition.
+    properties:
+      source:
+        $ref: "#/definitions/CxnReference"
+        description: Reference to an entity containing the hierarchy node data.
+      parent:
+        $ref: "#/definitions/CxnReference"
+        description:
+          Reference to a child-parent assocation. The target of the association must be the same entity as the source,
+          and the on condition must map the child elements to the parent elements.
+      orderBy:
+        type: array
+        items:
+          $ref: "#/definitions/CqnOrder"
+        description: Siblings order in the hierarchy.
+      nodetype:
+        $ref: "#/definitions/CxnReference"
+        description:
+          A reference to an element in the data model which can be used to determine the type of the hierarchy node.
+          The value must be the name of an element which is contained in the projection of the source entity.
+      directory:
+        $ref: "#/definitions/CqnHierarchyDirectory"
+        description: Association to the Hierarchy directory, and a where condition to identify a specific hierarchy.
+      period:
+        $ref: "#/definitions/CqnHierarchyPeriod"
+        description: The validity period of the hierarchy, defined by a start and end date.
+      valid:
+        $ref: "#/definitions/CqnHierarchyValid"
+        description: Time interval that conditions the periods of the root node set in a temporal hierarchy (`VALID FROM ... TO ...`).
+    required:
+      - source
+      - parent
+    additionalProperties: false
+
+  CqnOrder:
+    title: "CQN Order"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      ref:
+        type: array
+        items:
+          type: string
+        minItems: 1
+        description: A reference to an element in the data model to order by.
+      sort:
+        type: string
+        enum: ["asc", "desc"]
+        description: Whether the order is ascending (asc) or descending (desc). Default is ascending.
+    required:
+      - ref
+    additionalProperties: false
+
+  CqnHierarchyDirectory:
+    title: "CQN Hierarchy Directory"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      association:
+        $ref: "#/definitions/CxnReference"
+        description: Reference to the assocation, the target of which contains the list of hierarchies.
+      where:
+        $ref: "#/definitions/CxnExpressionSequence"
+        description: A where condition to identify a specific hierarchy in the directory entity.
+    required:
+      - association
+      - where
+    additionalProperties: false
+
+  CqnHierarchyPeriod:
+    title: "CQN Hierarchy Period"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      from:
+        $ref: "#/definitions/CxnReference"
+        description: A reference to an element in the data model which contains the start date of the validity period.
+      to:
+        $ref: "#/definitions/CxnReference"
+        description: A reference to an element in the data model which contains the end date of the validity period.
+    required:
+      - from
+      - to
+    additionalProperties: false
+
+  CqnHierarchyValid:
+    title: "CQN Hierarchy Valid"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      from:
+        $ref: "#/definitions/CxnExpression"
+        description: |-
+          Lower limit of the time interval that conditions the periods of the root node set.
+          Its data type must match the `period` fields. Specify a literal (a typed date literal is
+          recommended) or a hierarchy parameter (`$parameters.<name>`) — not a field reference.
+      to:
+        $ref: "#/definitions/CxnExpression"
+        description: |-
+          Upper limit of the time interval that conditions the periods of the root node set.
+          Its data type must match the `period` fields. Specify a literal (a typed date literal is
+          recommended) or a hierarchy parameter (`$parameters.<name>`) — not a field reference.
+    required:
+      - from
+      - to
+    additionalProperties: false
+
+  CxnExpressionSequence:
+    title: "CXN Expression Sequence"
+    type: array
+    x-introduced-in-version: "1.3.0"
+    description: |-
+      A predicate expression represented as a flat sequence of operands and operator strings
+      (the CQN "xo" sequence), following the same convention as the association `on` condition.
+
+      Operands are `ref` / `val` / binding-parameter objects; operators are plain strings
+      (`=`, `<`, `<=`, `>`, `>=`, `and`). Triples of operand / operator / operand MAY be combined
+      with the `and` operator in between.
+    items:
+      $ref: "#/definitions/CxnExpression"
+    minItems: 3
+
+  CxnExpression:
+    title: "CXN Expression"
+    x-introduced-in-version: "1.3.0"
+    oneOf:
+      - $ref: "#/definitions/CxnReference"
+      - $ref: "#/definitions/CxnLiteralValue"
+      - $ref: "#/definitions/CxnBindingParameter"
+      - $ref: "#/definitions/CxnOperator"
+    description: A CXN expression in a JSON object format.
+
+  CxnReference:
+    title: "CXN Reference"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      ref:
+        type: array
+        items:
+          type: string
+        minItems: 1
+        description: A reference to an entity or element in the data model.
+    required:
+      - ref
+    additionalProperties: false
+
+  CxnLiteralValue:
+    title: "CXN Literal Value"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      val:
+        type: ["string", "number", "boolean"]
+        description: A literal value in CXN format.
+    required:
+      - val
+    additionalProperties: false
+
+  CxnBindingParameter:
+    title: "CXN Binding Parameter"
+    type: object
+    x-introduced-in-version: "1.3.0"
+    properties:
+      ref:
+        type: array
+        items:
+          type: string
+        minItems: 1
+        maxItems: 1
+        description: A reference to a parameter in the binding context.
+      param:
+        type: boolean
+        description: The indicator that ref refers to a parameter.
+        enum: [true]
+    required:
+      - ref
+      - param
+    additionalProperties: false
+
+  CxnOperator:
+    title: "CXN Operator"
+    x-introduced-in-version: "1.3.0"
+    oneOf:
+      - $ref: "#/definitions/EqualsOperator"
+      - $ref: "#/definitions/SmallerOperator"
+      - $ref: "#/definitions/SmallerEqualsOperator"
+      - $ref: "#/definitions/GreaterOperator"
+      - $ref: "#/definitions/GreaterEqualsOperator"
+      - $ref: "#/definitions/AndOperator"
+    description: An operator in CXN format (as a plain string).

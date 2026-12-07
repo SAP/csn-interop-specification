@@ -344,6 +344,39 @@ export type GreaterEqualsOperator = ">=";
  */
 export type ANDOperator = "and";
 /**
+ * Definition of a single parameter, as put into [Parameter Definitions](#parameter-definitions).
+ *
+ * A parameter is defined exactly like an [Element](#elemententry) and reuses the same
+ * [CDS Type](#cds-type) definitions (incl. `doc`, `default`, annotations), but MUST be of a
+ * simple (scalar) standard CDS type: associations (`cds.Association`) and compositions
+ * (`cds.Composition`) are NOT allowed.
+ *
+ * This interface was referenced by `ParameterDefinitions`'s JSON-Schema definition
+ * via the `patternProperty` "^(?![@]|__|\.|::).+$".
+ */
+export type ParameterEntry = ParameterEntry1 & ParameterEntry2;
+export type ParameterEntry1 = never;
+/**
+ * A predicate expression represented as a flat sequence of operands and operator strings
+ * (the CQN "xo" sequence), following the same convention as the association `on` condition.
+ *
+ * Operands are `ref` / `val` / binding-parameter objects; operators are plain strings
+ * (`=`, `<`, `<=`, `>`, `>=`, `and`). Triples of operand / operator / operand MAY be combined
+ * with the `and` operator in between.
+ *
+ * @minItems 3
+ */
+export type CXNExpressionSequence = [CXNExpression, CXNExpression, CXNExpression, ...CXNExpression[]];
+/**
+ * A CXN expression in a JSON object format.
+ */
+export type CXNExpression = CXNReference | CXNLiteralValue | CXNBindingParameter | CXNOperator;
+/**
+ * An operator in CXN format (as a plain string).
+ */
+export type CXNOperator =
+  EqualsOperator | SmallerOperator | SmallerEqualsOperator | GreaterOperator | GreaterEqualsOperator | ANDOperator;
+/**
  * The annotation describes the planned decommissioning date of the annotated entity. Use ISO format for YearMonth: YYYY-MM (e.g. 2024-08)
  */
 export type APIEntityDecommissioningPlannedForYearMonth = string;
@@ -651,6 +684,8 @@ export interface EntityDefinition {
    */
   kind: EntityKind;
   elements: ElementDefinitions;
+  params?: ParameterDefinitions;
+  query?: CQNQuery;
   /**
    * Human readable documentation, usually for developer documentation.
    *
@@ -3495,6 +3530,136 @@ export interface ElementEntry2 {
   [k: PrivatePropertyKey|AnnotationPropertyKey]: unknown;
 }
 /**
+ * Dictionary of parameters where the key is the parameter name and the value its type definition.
+ *
+ * Parameter names follow the same rules as [element names](#element-definitions).
+ *
+ * Parameters are referenced inside the `query` via a [CXN Binding Parameter](#cxn-binding-parameter).
+ */
+export interface ParameterDefinitions {
+  [k: string]: ParameterEntry;
+}
+export interface ParameterEntry2 {
+  /**
+   * The scalar CDS type (`cds.*`) of the parameter.
+   */
+  type:
+    | "cds.Boolean"
+    | "cds.String"
+    | "cds.LargeString"
+    | "cds.Integer"
+    | "cds.Int16"
+    | "cds.Integer64"
+    | "cds.UInt8"
+    | "cds.Decimal"
+    | "cds.Double"
+    | "cds.Date"
+    | "cds.Time"
+    | "cds.DateTime"
+    | "cds.Timestamp"
+    | "cds.UUID"
+    | "cds.Binary"
+    | "cds.LargeBinary";
+  [k: PrivatePropertyKey|AnnotationPropertyKey]: unknown;
+}
+/**
+ * A query in CQN (Query Notation) format, used as the value of an entity's `query` property.
+ *
+ * The `Cqn…` and `Cxn…` types in this specification mirror CAP's CQN (Query Notation) and
+ * CXN (Expression Notation). CSN Interop defines and validates these types itself — the CAP
+ * [CQN](https://cap.cloud.sap/docs/cds/cqn) and [CXN](https://cap.cloud.sap/docs/cds/cxn)
+ * documentation is non-normative background, not a dependency. Only the subset of CQN / CXN
+ * required by CSN Interop is included; currently this is limited to the definition of
+ * hierarchy queries.
+ */
+export interface CQNQuery {
+  SELECT: CQNQuerySelect;
+}
+export interface CQNQuerySelect {
+  from: CQNQueryFrom;
+  /**
+   * The list of columns in the SELECT part of the CQN query as a JSON array.
+   *
+   * @minItems 1
+   */
+  columns?: [CXNReference, ...CXNReference[]];
+}
+export interface CQNQueryFrom {
+  hierarchy: CQNHierarchy;
+}
+/**
+ * Definition of a parent-child hierarchy in the `from` part of a CQN query.
+ *
+ * Only parent-child hierarchies are supported, modeled via the `parent` child-to-parent association.
+ * Leveled hierarchies are not supported.
+ *
+ * The root nodes of the hierarchy are determined implicitly: a node is a root when its `parent`
+ * association resolves to `null`. There is no explicit `start` condition.
+ */
+export interface CQNHierarchy {
+  source: CXNReference;
+  parent: CXNReference;
+  /**
+   * Siblings order in the hierarchy.
+   */
+  orderBy?: CQNOrder[];
+  nodetype?: CXNReference;
+  directory?: CQNHierarchyDirectory;
+  period?: CQNHierarchyPeriod;
+  valid?: CQNHierarchyValid;
+}
+export interface CXNReference {
+  /**
+   * A reference to an entity or element in the data model.
+   *
+   * @minItems 1
+   */
+  ref: [string, ...string[]];
+}
+export interface CQNOrder {
+  /**
+   * A reference to an element in the data model to order by.
+   *
+   * @minItems 1
+   */
+  ref: [string, ...string[]];
+  /**
+   * Whether the order is ascending (asc) or descending (desc). Default is ascending.
+   */
+  sort?: "asc" | "desc";
+}
+export interface CQNHierarchyDirectory {
+  association: CXNReference;
+  where: CXNExpressionSequence;
+}
+export interface CXNLiteralValue {
+  /**
+   * A literal value in CXN format.
+   */
+  val: string | number | boolean;
+}
+export interface CXNBindingParameter {
+  /**
+   * A reference to a parameter in the binding context.
+   *
+   * @minItems 1
+   * @maxItems 1
+   */
+  ref: [string];
+  /**
+   * The indicator that ref refers to a parameter.
+   */
+  param: true;
+}
+export interface CQNHierarchyPeriod {
+  from: CXNReference;
+  to: CXNReference;
+}
+export interface CQNHierarchyValid {
+  from: CXNExpression;
+  to: CXNExpression;
+}
+/**
  * The annotation describes the release state of the annotated entity.
  */
 export interface APIEntityReleaseState {
@@ -3544,7 +3709,7 @@ export interface CompositeReference {
    * @minItems 2
    */
   referencedPropertyTypes: [ReferencedPropertyType, ReferencedPropertyType, ...ReferencedPropertyType[]];
-  [k: PrivatePropertyKey|AnnotationPropertyKey]: unknown;
+  [k: string]: unknown;
 }
 /**
  * Grouping of the ID in the referenced entity, by its property type ID and the local name in this entity.
