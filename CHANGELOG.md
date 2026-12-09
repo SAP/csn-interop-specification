@@ -10,6 +10,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Fixed
+
+- Replaced an SAP-internal GitHub link in the `@Consumption.aiHint` documentation with the public `x-sap-ai-hint` OpenAPI extension documentation.
+
 ## [1.2.9]
 
 ### Fixed

@@ -12,7 +12,7 @@ Via those Annotations the specific behavior is defined which is related to the c
 
 The annotation value is intended for AI consumption only and MUST NOT be displayed to end users. It MUST be filtered when publishing metadata externally (e.g., to the SAP API Business Hub public catalog).
 
-For JSON-based metadata formats, the corresponding property is [`x-sap-ai-hint`](https://github.tools.sap/CPA/sap-json-schema-specification/blob/main/extension-attributes/x-sap-ai-hint.md).
+For OpenAPI-based metadata, the corresponding extension is [`x-sap-ai-hint`](https://github.com/SAP/openapi-extensions/blob/main/sap-schemas/v3.0/README.md#x-sap-ai-hint).
 
 ### Usage
 
